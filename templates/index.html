@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% block title %}SmartLib AI — Home{% endblock %}
+{% block content %}
+<section class="hero">
+  <h1>Find your next great read</h1>
+  <p>Search thousands of books, borrow in seconds, and ask the AI librarian anything.</p>
+  <form class="search-bar" action="{{ url_for('student.books') }}" method="get">
+    <input name="q" placeholder="Search by title, author, subject or keyword...">
+    <button class="btn btn-primary" type="submit">Search</button>
+  </form>
+  <div class="hero-actions">
+    <a class="btn btn-light" href="{{ url_for('student.books') }}">Browse all books</a>
+    {% if session.get('user_id') and session.get('role') != 'admin' %}<a class="btn btn-outline-light" href="{{ url_for('student.chatbot') }}">Ask AI Assistant</a>{% endif %}
+  </div>
+</section>
+
+<section>
+  <h2>Categories</h2>
+  <div class="chip-grid">
+    {% for c in categories %}
+      <a class="cat-chip" href="{{ url_for('student.books', category=c.name) }}">{{ c.name }} <small>{{ c.count }} books</small></a>
+    {% endfor %}
+  </div>
+</section>
+
+<section>
+  <h2>Featured books</h2>
+  {% if featured %}
+    <div class="book-grid">
+      {% for b in featured %}
+        <article class="book-card">
+          {% if b.cover_url %}<img src="{{ b.cover_url }}" alt="{{ b.title }}" class="cover-img">{% else %}<div class="cover-placeholder"><span>{{ b.title }}</span></div>{% endif %}
+          <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
+          <p class="muted">{{ b.author }} • {{ b.category }}</p>
+          <p class="muted">{{ b.available_copies }} available • Shelf {{ b.shelf or '—' }}</p>
+        </article>
+      {% endfor %}
+    </div>
+  {% else %}<p class="muted">No books yet. Run seed.py to add sample books.</p>{% endif %}
+</section>
+
+{% if recommendations %}
+<section>
+  <h2>Recommended for you</h2>
+  <div class="book-grid">
+    {% for b in recommendations %}
+      <article class="book-card">
+        {% if b.cover_url %}<img src="{{ b.cover_url }}" alt="{{ b.title }}" class="cover-img">{% else %}<div class="cover-placeholder"><span>{{ b.title }}</span></div>{% endif %}
+        <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
+        <p class="muted">{{ b.author }} • {{ b.category }}</p>
+      </article>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+{% endblock %}

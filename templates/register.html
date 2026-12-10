@@ -1,0 +1,23 @@
+{% extends "base.html" %}
+{% block title %}Register — SmartLib AI{% endblock %}
+{% block content %}
+<div class="auth-card wide">
+  <h1>Create student account</h1>
+  <form method="post">
+    <label>Full name<input name="name" required value="{{ form.name or '' }}" placeholder="Your name"></label>
+    <label>Email<input type="email" name="email" required value="{{ form.email or '' }}" placeholder="you@example.com"></label>
+    <label>Password<input type="password" name="password" required placeholder="Minimum 6 characters"></label>
+    <label>Confirm password<input type="password" name="confirm_password" required placeholder="Repeat password"></label>
+    <fieldset>
+      <legend>I am interested in…</legend>
+      <div class="check-grid">
+        {% for c in categories %}
+          <label class="check"><input type="checkbox" name="interests" value="{{ c }}"> {{ c }}</label>
+        {% endfor %}
+      </div>
+    </fieldset>
+    <button class="btn btn-primary btn-block" type="submit">Register</button>
+  </form>
+  <p class="muted center">Already have an account? <a href="{{ url_for('auth.login') }}">Login</a></p>
+</div>
+{% endblock %}

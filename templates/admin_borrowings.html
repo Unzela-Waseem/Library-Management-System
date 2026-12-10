@@ -1,0 +1,25 @@
+{% extends "base.html" %}
+{% block title %}Admin Borrowings — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin.admin_books') }}">Books</a>
+  <a href="{{ url_for('admin.admin_students') }}">Students</a>
+  <a href="{{ url_for('admin.admin_borrowings') }}" class="active">Borrowings</a>
+  <a href="{{ url_for('admin.admin_reservations') }}">Reservations</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>All Borrowings</h1>
+{% if borrowings %}
+<table><thead><tr><th>Student</th><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th></th></tr></thead><tbody>
+{% for b in borrowings %}
+<tr><td>{{ b.student_name }}<br><small class="muted">{{ b.student_email }}</small></td><td>{{ b.book_title }}</td>
+<td>{{ b.issue_date[:10] if b.issue_date else '—' }}</td><td>{{ b.due_date[:10] if b.due_date else '—' }}</td><td>{{ b.return_date[:10] if b.return_date else '—' }}</td>
+<td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td><td>Rs. {{ b.fine_display }}</td>
+<td>{% if b.status in ['borrowed','overdue'] %}<form method="post" action="{{ url_for('admin.admin_return', borrowing_id=b.id) }}"><button class="btn btn-sm btn-primary">Mark returned</button></form>{% endif %}</td></tr>
+{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No borrowings yet.</p>{% endif %}
+{% endblock %}

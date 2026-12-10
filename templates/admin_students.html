@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}Admin Students — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin.admin_books') }}">Books</a>
+  <a href="{{ url_for('admin.admin_students') }}" class="active">Students</a>
+  <a href="{{ url_for('admin.admin_borrowings') }}">Borrowings</a>
+  <a href="{{ url_for('admin.admin_reservations') }}">Reservations</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>Registered Students</h1>
+{% if students %}
+<table><thead><tr><th>Name</th><th>Email</th><th>Role</th><th>Interests</th><th>Joined</th></tr></thead><tbody>
+{% for s in students %}<tr><td>{{ s.name }}</td><td>{{ s.email }}</td><td>{{ s.role }}</td><td>{{ (s.interests or [])|join(', ') }}</td><td>{{ s.created_at[:10] if s.created_at else '—' }}</td></tr>{% endfor %}
+</tbody></table>
+{% else %}<p class="muted">No users yet.</p>{% endif %}
+{% endblock %}

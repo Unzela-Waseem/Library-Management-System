@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+{% block title %}404 — SmartLib AI{% endblock %}
+{% block content %}
+<div class="auth-card">
+  <h1>404 — Page not found</h1>
+  <p class="muted">The page or book you were looking for could not be found.</p>
+  <a class="btn btn-primary" href="{{ url_for('student.index') }}">Go home</a>
+  <a class="btn" href="{{ url_for('student.books') }}">Browse books</a>
+</div>
+{% endblock %}

@@ -1,0 +1,46 @@
+{% extends "base.html" %}
+{% block title %}My History — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('student.books') }}">Browse Books</a>
+  <a href="{{ url_for('student.history') }}" class="active">History & Fines</a>
+  <a href="{{ url_for('student.chatbot') }}">AI Assistant</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>Borrowing History, Reservations & Fines</h1>
+<div class="stats"><div class="stat-card"><span>Fine on active books</span><strong>Rs. {{ total_fine_active }}</strong></div></div>
+
+<section class="panel">
+  <h2>Borrowings</h2>
+  {% if borrowings %}
+  <table><thead><tr><th>Book</th><th>Issued</th><th>Due</th><th>Returned</th><th>Status</th><th>Fine</th><th></th></tr></thead><tbody>
+  {% for b in borrowings %}
+    <tr>
+      <td><a href="{{ url_for('student.book_details', book_id=b.book_id_str) }}">{{ b.book_title }}</a><br><small class="muted">{{ b.book_author }}</small></td>
+      <td>{{ b.issue_date[:10] if b.issue_date else '—' }}</td>
+      <td>{{ b.due_date[:10] if b.due_date else '—' }}</td>
+      <td>{{ b.return_date[:10] if b.return_date else '—' }}</td>
+      <td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td>
+      <td>Rs. {{ b.fine_display }}</td>
+      <td>{% if b.status in ['borrowed','overdue'] %}<form method="post" action="{{ url_for('student.return_book', borrowing_id=b.id) }}"><button class="btn btn-sm btn-primary">Return</button></form>{% endif %}</td>
+    </tr>
+  {% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No borrowing history yet.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Reservations</h2>
+  {% if reservations %}
+  <table><thead><tr><th>Book</th><th>Reserved at</th><th>Status</th><th></th></tr></thead><tbody>
+  {% for r in reservations %}
+    <tr><td>{{ r.book_title }}</td><td>{{ r.reserved_at[:10] if r.reserved_at else '—' }}</td><td><span class="badge badge-{{ r.status }}">{{ r.status }}</span></td>
+    <td>{% if r.status in ['pending','ready'] %}<form method="post" action="{{ url_for('student.cancel_reservation', reservation_id=r.id) }}"><button class="btn btn-sm btn-danger">Cancel</button></form>{% endif %}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  {% else %}<p class="muted">No reservations yet. Reserve an out-of-stock book from its details page.</p>{% endif %}
+</section>
+{% endblock %}

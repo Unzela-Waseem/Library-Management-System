@@ -1,0 +1,64 @@
+{% extends "base.html" %}
+{% block title %}Student Dashboard — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('student.dashboard') }}" class="active">Dashboard</a>
+  <a href="{{ url_for('student.books') }}">Browse Books</a>
+  <a href="{{ url_for('student.history') }}">History & Fines</a>
+  <a href="{{ url_for('student.chatbot') }}">AI Assistant</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>Student Dashboard</h1>
+<div class="stats">
+  <div class="stat-card"><span>Borrowed now</span><strong>{{ active|length }} / {{ max_limit }}</strong></div>
+  <div class="stat-card"><span>Active reservations</span><strong>{{ reservations|length }}</strong></div>
+  <div class="stat-card"><span>Current fine</span><strong>Rs. {{ total_fine }}</strong></div>
+  <div class="stat-card"><span>Recommendations</span><strong>{{ recommendations|length }}</strong></div>
+</div>
+
+<section class="panel">
+  <h2>Currently borrowed</h2>
+  {% if active %}
+    <table><thead><tr><th>Book</th><th>Due date</th><th>Status</th><th>Fine now</th><th></th></tr></thead><tbody>
+    {% for b in active %}
+      <tr><td><a href="{{ url_for('student.book_details', book_id=b.book_id_str) }}">{{ b.book_title }}</a></td><td>{{ b.due_date[:10] if b.due_date else '—' }}</td><td><span class="badge badge-{{ b.status }}">{{ b.status }}</span></td><td>Rs. {{ b.fine_display }}</td>
+      <td><form method="post" action="{{ url_for('student.return_book', borrowing_id=b.id) }}"><button class="btn btn-sm">Return</button></form></td></tr>
+    {% endfor %}
+    </tbody></table>
+  {% else %}<p class="muted">You have no borrowed books right now. <a href="{{ url_for('student.books') }}">Browse books</a></p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Reservations</h2>
+  {% if reservations %}
+    <table><thead><tr><th>Book</th><th>Reserved</th><th>Status</th><th></th></tr></thead><tbody>
+    {% for r in reservations %}
+      <tr><td>{{ r.book_title }}</td><td>{{ r.reserved_at[:10] if r.reserved_at else '—' }}</td><td><span class="badge">{{ r.status }}</span></td>
+      <td><form method="post" action="{{ url_for('student.cancel_reservation', reservation_id=r.id) }}"><button class="btn btn-sm btn-danger">Cancel</button></form></td></tr>
+    {% endfor %}</tbody></table>
+  {% else %}<p class="muted">No active reservations.</p>{% endif %}
+</section>
+
+<section class="panel">
+  <h2>Recommended for you</h2>
+  {% if recommendations %}
+    <div class="book-grid">
+    {% for b in recommendations %}
+      <article class="book-card"><div class="cover-placeholder"><span>{{ b.title }}</span></div><h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3><p class="muted">{{ b.author }} • {{ b.category }}</p></article>
+    {% endfor %}
+    </div>
+  {% else %}<p class="muted">Pick interests on registration or borrow a book to get recommendations.</p>{% endif %}
+  <p><a class="btn btn-primary" href="{{ url_for('student.chatbot') }}">Ask AI Assistant</a></p>
+</section>
+
+<section class="panel">
+  <h2>Recent activity</h2>
+  {% if recent %}
+    <table><thead><tr><th>Book</th><th>Issued</th><th>Status</th></tr></thead><tbody>
+    {% for b in recent %}<tr><td>{{ b.book_title }}</td><td>{{ b.issue_date[:10] if b.issue_date else '—' }}</td><td>{{ b.status }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% else %}<p class="muted">No activity yet.</p>{% endif %}
+</section>
+{% endblock %}

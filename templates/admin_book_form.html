@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block title %}{{ 'Edit' if book else 'Add' }} Book — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('admin.admin_dashboard') }}">Dashboard</a>
+  <a href="{{ url_for('admin.admin_books') }}" class="active">Books</a>
+  <a href="{{ url_for('admin.admin_students') }}">Students</a>
+  <a href="{{ url_for('admin.admin_borrowings') }}">Borrowings</a>
+  <a href="{{ url_for('admin.admin_reservations') }}">Reservations</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>{{ 'Edit Book' if book else 'Add Book' }}</h1>
+<form method="post" class="form-card">
+  <label>Title *<input name="title" required value="{{ (form.title if form else book.title if book else '') }}"></label>
+  <label>Author *<input name="author" required value="{{ (form.author if form else book.author if book else '') }}"></label>
+  <label>Category *
+    <select name="category" required>
+      <option value="">Choose category</option>
+      {% for c in categories %}<option value="{{ c }}" {% if (form.category if form else book.category if book else '') == c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+    </select>
+  </label>
+  <label>Description<textarea name="description" rows="4">{{ form.description if form else book.description if book else '' }}</textarea></label>
+  <label>ISBN<input name="isbn" value="{{ (form.isbn if form else book.isbn if book else '') }}" placeholder="Optional"></label>
+  <label>Shelf number<input name="shelf" value="{{ (form.shelf if form else book.shelf if book else '') }}"></label>
+  <label>Cover URL<input name="cover_url" value="{{ (form.cover_url if form else book.cover_url if book else '') }}" placeholder="Optional https://..."></label>
+  <label>Total copies<input type="number" min="0" name="total_copies" value="{{ (form.total_copies if form else book.total_copies if book else 1) }}"></label>
+  <label>Available copies<input type="number" min="0" name="available_copies" value="{{ (form.available_copies if form else book.available_copies if book else '') }}" placeholder="Leave blank to auto-calculate"></label>
+  <div class="actions"><button class="btn btn-primary" type="submit">{{ 'Save changes' if book else 'Add book' }}</button><a class="btn" href="{{ url_for('admin.admin_books') }}">Cancel</a></div>
+</form>
+{% endblock %}

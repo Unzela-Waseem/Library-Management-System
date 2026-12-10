@@ -1,0 +1,17 @@
+.env
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+*.log
+.env
+.env.*
+!.env.example
+venv/
+.venv/
+env/
+node_modules/
+__pycache__/
+*.py[cod]
+*.log
+.DS_Store

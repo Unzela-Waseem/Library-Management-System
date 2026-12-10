@@ -1,0 +1,30 @@
+{% extends "base.html" %}
+{% block title %}Admin Dashboard — SmartLib AI{% endblock %}
+{% block sidebar %}
+<aside class="sidebar" id="sidebar">
+  <a href="{{ url_for('admin.admin_dashboard') }}" class="active">Dashboard</a>
+  <a href="{{ url_for('admin.admin_books') }}">Books</a>
+  <a href="{{ url_for('admin.admin_students') }}">Students</a>
+  <a href="{{ url_for('admin.admin_borrowings') }}">Borrowings</a>
+  <a href="{{ url_for('admin.admin_reservations') }}">Reservations</a>
+  <a href="{{ url_for('auth.logout') }}">Logout</a>
+</aside>
+{% endblock %}
+{% block content %}
+<h1>Admin Dashboard</h1>
+<div class="stats">
+  <div class="stat-card"><span>Total books</span><strong>{{ total_books }}</strong></div>
+  <div class="stat-card"><span>Total students</span><strong>{{ total_students }}</strong></div>
+  <div class="stat-card"><span>Currently borrowed</span><strong>{{ currently_borrowed }}</strong></div>
+  <div class="stat-card"><span>Available copies</span><strong>{{ available_copies }}</strong></div>
+  <div class="stat-card"><span>Pending reservations</span><strong>{{ pending_reservations }}</strong></div>
+</div>
+<section class="panel">
+  <h2>Recent activity</h2>
+  {% if recent %}
+    <table><thead><tr><th>Student</th><th>Book</th><th>Status</th><th>Issued</th><th>Due</th></tr></thead><tbody>
+    {% for r in recent %}<tr><td>{{ r.student_name }}</td><td>{{ r.book_title }}</td><td>{{ r.status }}</td><td>{{ r.issue_date[:10] if r.issue_date else '—' }}</td><td>{{ r.due_date[:10] if r.due_date else '—' }}</td></tr>{% endfor %}
+    </tbody></table>
+  {% else %}<p class="muted">No borrowing activity yet.</p>{% endif %}
+</section>
+{% endblock %}

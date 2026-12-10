@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} — SmartLib AI{% endblock %}
+{% block content %}
+<a class="muted" href="{{ url_for('student.books') }}">← Back to books</a>
+<div class="detail-grid">
+  <div>
+    {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">{% else %}<div class="cover-placeholder large"><span>{{ book.title }}</span></div>{% endif %}
+  </div>
+  <div>
+    <h1>{{ book.title }}</h1>
+    <p class="muted">by {{ book.author }} • {{ book.category }}</p>
+    <p>{{ book.description }}</p>
+    <table class="meta-table">
+      <tr><th>ISBN</th><td>{{ book.isbn or '—' }}</td></tr>
+      <tr><th>Shelf</th><td>{{ book.shelf or '—' }}</td></tr>
+      <tr><th>Total copies</th><td>{{ book.total_copies }}</td></tr>
+      <tr><th>Available copies</th><td>{{ book.available_copies }}</td></tr>
+      <tr><th>Availability</th><td>{% if book.available_copies > 0 %}<span class="badge badge-borrowed">Available</span>{% else %}<span class="badge badge-overdue">Out of stock — reserve to join waitlist</span>{% endif %}</td></tr>
+    </table>
+
+    {% if session.get('user_id') and session.get('role') != 'admin' %}
+      <div class="actions">
+        {% if book.available_copies > 0 and not user_borrowed %}
+          <form method="post" action="{{ url_for('student.borrow', book_id=book.id) }}"><button class="btn btn-primary">Borrow this book</button></form>
+        {% elif book.available_copies == 0 and not has_reservation %}
+          <form method="post" action="{{ url_for('student.reserve', book_id=book.id) }}"><button class="btn btn-primary">Reserve this book</button></form>
+        {% elif user_borrowed %}
+          <span class="badge">You have this book borrowed</span> <a href="{{ url_for('student.history') }}">View history</a>
+        {% elif has_reservation %}
+          <span class="badge">You have an active reservation</span> <a href="{{ url_for('student.history') }}">View reservation</a>
+        {% endif %}
+      </div>
+    {% elif session.get('role') == 'admin' %}
+      <p><a class="btn btn-sm" href="{{ url_for('admin.edit_book', book_id=book.id) }}">Edit as admin</a></p>
+    {% else %}
+      <p><a class="btn btn-primary" href="{{ url_for('auth.login') }}">Login to borrow or reserve</a></p>
+    {% endif %}
+
+    <section class="panel">
+      <h2>AI Summary</h2>
+      {% if book.summary %}
+        <p>{{ book.summary }}</p>
+      {% else %}
+        <p class="muted">No AI summary yet.</p>
+        {% if session.get('user_id') and session.get('role') != 'admin' %}
+          <form method="post" action="{{ url_for('student.book_summary', book_id=book.id) }}"><button class="btn btn-primary btn-sm">Generate AI summary</button></form>
+        {% endif %}
+        {% if not ai_configured %}<p class="muted">AI is not configured. Set GEMINI_API_KEY in .env.</p>{% endif %}
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

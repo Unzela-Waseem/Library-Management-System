@@ -1,0 +1,29 @@
+{% extends "base.html" %}
+{% block title %}Browse Books — SmartLib AI{% endblock %}
+{% block content %}
+<h1>Browse Books</h1>
+<form class="filter-bar" method="get">
+  <input name="q" value="{{ q }}" placeholder="Search title, author, keyword...">
+  <select name="category">
+    <option value="">All Categories</option>
+    {% for c in categories %}<option value="{{ c }}" {% if category==c %}selected{% endif %}>{{ c }}</option>{% endfor %}
+  </select>
+  <button class="btn btn-primary">Filter</button>
+  <a class="btn" href="{{ url_for('student.books') }}">Clear</a>
+</form>
+<p class="muted">{{ books|length }} book(s) found</p>
+{% if books %}
+<div class="book-grid">
+  {% for b in books %}
+  <article class="book-card">
+    {% if b.cover_url %}<img src="{{ b.cover_url }}" alt="{{ b.title }}" class="cover-img">{% else %}<div class="cover-placeholder"><span>{{ b.title }}</span></div>{% endif %}
+    <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
+    <p class="muted">{{ b.author }} • {{ b.category }}</p>
+    <p>{{ (b.description or '')[:140] }}{% if b.description and b.description|length > 140 %}…{% endif %}</p>
+    <p class="muted">{{ b.available_copies }} available / {{ b.total_copies }} total • Shelf {{ b.shelf or '—' }}</p>
+    <a class="btn btn-sm btn-primary" href="{{ url_for('student.book_details', book_id=b.id) }}">View details</a>
+  </article>
+  {% endfor %}
+</div>
+{% else %}<p class="muted">No books match your search. Try a different keyword or category.</p>{% endif %}
+{% endblock %}

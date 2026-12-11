@@ -20,7 +20,7 @@
     {% if b.cover_url %}
       <img src="{{ b.cover_url }}" alt="{{ b.title }}" class="cover-img">
     {% else %}
-      {{ category_cover(b.category, b.title) }}
+      {{ category_cover(b.category, b.title, isbn=b.isbn) }}
     {% endif %}
     <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
     <p class="muted">{{ b.author }} • {{ b.category }}</p>

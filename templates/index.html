@@ -3,7 +3,8 @@
 {% block layout_class %}layout-full-bleed{% endblock %}
 {% block main_class %}main main-full-bleed{% endblock %}
 
-{% macro category_cover(category, title, large=false) %}
+{% macro category_cover(category, title, large=false, isbn='') %}
+  {% set picks = {'Programming':'9780132350884','Artificial Intelligence':'9780134610993','Machine Learning':'9780262035613','Computer Science':'9780262033848','Science':'9780553380163','Mathematics':'9781285741550','Fiction':'9780061120084','History':'9780062316097','Education':'9780399590504','General Knowledge':'9780735211292'} %}
   {% set cat = category or 'General Knowledge' %}
   {% if cat == 'Programming' %}
     {% set cls = 'cat-programming' %}
@@ -52,6 +53,8 @@
     </div>
     <span class="cat-cover-badge">{{ cat }}</span>
     <span class="cat-cover-title">{{ title }}</span>
+    {% set code = isbn or picks.get(category) %}
+    {% if code %}<img class="real-cover" loading="lazy" src="https://covers.openlibrary.org/b/isbn/{{ code }}-L.jpg?default=false" alt="{{ title }}" onerror="this.remove()">{% endif %}
   </div>
 {% endmacro %}
 
@@ -87,35 +90,13 @@
     </div>
   </section>
 
-  <!-- HIGHLIGHTS RIBBON -->
-  <section class="highlights-strip" aria-label="Library Highlights">
-    <div class="highlight-item">
-      <span class="highlight-num">01</span>
-      <div>
-        <strong>Curated Shelves</strong>
-        <small>Programming, AI, Science, Fiction &amp; History</small>
-      </div>
-    </div>
-    <div class="highlight-item">
-      <span class="highlight-num">02</span>
-      <div>
-        <strong>14-Day Free Loans</strong>
-        <small>Borrow up to 3 titles simultaneously</small>
-      </div>
-    </div>
-    <div class="highlight-item">
-      <span class="highlight-num">03</span>
-      <div>
-        <strong>AI Librarian</strong>
-        <small>Instant summaries &amp; tailored picks</small>
-      </div>
-    </div>
-    <div class="highlight-item">
-      <span class="highlight-num">04</span>
-      <div>
-        <strong>Salons &amp; Events</strong>
-        <small>Weekly readings &amp; book clubs</small>
-      </div>
+  <section class="editorial-section">
+    <h2 class="section-kicker">What you can do here</h2>
+    <div class="feature-grid">
+      <a class="feature-card" href="{{ url_for('student.books') }}"><img src="{{ url_for('static', filename='images/card-rooms-light.jpg') }}" alt="" loading="lazy"><div><h3>Curated shelves</h3><p>Programming, AI, science, mathematics, fiction and history, with live copy counts.</p></div></a>
+      <a class="feature-card" href="{{ url_for('student.collections') }}"><img src="{{ url_for('static', filename='images/membership-books.jpg') }}" alt="" loading="lazy"><div><h3>Free 14-day loans</h3><p>Borrow up to 3 books at once. Late returns cost Rs. 10 per day.</p></div></a>
+      <a class="feature-card" href="{{ url_for('student.chatbot') }}"><img src="{{ url_for('static', filename='images/card-blue-hour.jpg') }}" alt="" loading="lazy"><div><h3>AI Librarian</h3><p>Ask what is available, get recommendations and check your due dates.</p></div></a>
+      <a class="feature-card" href="{{ url_for('student.events') }}"><img src="{{ url_for('static', filename='images/card-field-notes.jpg') }}" alt="" loading="lazy"><div><h3>Salons and events</h3><p>Essay circles, a fiction club, poetry hours and research workshops.</p></div></a>
     </div>
   </section>
 
@@ -137,7 +118,7 @@
               {% if b.cover_url %}
                 <img src="{{ b.cover_url }}" alt="{{ b.title }}">
               {% else %}
-                {{ category_cover(b.category, b.title) }}
+                {{ category_cover(b.category, b.title, isbn=b.isbn) }}
               {% endif %}
             </a>
             <span class="pill-tag pill-default">{{ b.category or 'General Knowledge' }}</span>
@@ -159,26 +140,14 @@
   <section class="membership-banner">
     <div class="membership-copy">
       <h2>A library for every reader.</h2>
-      <p>Join Paperlight Library for free to borrow, read online, get reading picks, and hear about new events.</p>
+      <p>Join Paperlight Library for free to borrow and reserve books, get reading picks, and hear about new events.</p>
       {% if session.get('user_id') %}
         <a class="btn btn-sage" href="{{ url_for('student.dashboard') if session.get('role') != 'admin' else url_for('admin.admin_dashboard') }}">Go to Dashboard</a>
       {% else %}
         <a class="btn btn-sage" href="{{ url_for('auth.register') }}">Join Free</a>
       {% endif %}
     </div>
-    <div class="membership-visual" aria-hidden="true">
-      <svg class="book-stack-svg" viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <rect x="28" y="120" width="184" height="32" rx="4" fill="#9D849E"/>
-        <rect x="34" y="126" width="170" height="20" rx="2" fill="#EAE0D5"/>
-        <rect x="28" y="120" width="14" height="32" rx="2" fill="#7D647E"/>
-        <rect x="44" y="88" width="166" height="30" rx="4" fill="#D5C8B8"/>
-        <rect x="52" y="93" width="150" height="20" rx="2" fill="#F7F2EA"/>
-        <rect x="44" y="88" width="14" height="30" rx="2" fill="#B5A694"/>
-        <rect x="64" y="56" width="136" height="30" rx="4" fill="#8B9A83"/>
-        <rect x="72" y="61" width="120" height="20" rx="2" fill="#EFE8DD"/>
-        <rect x="64" y="56" width="14" height="30" rx="2" fill="#6E7D67"/>
-      </svg>
-    </div>
+    <div class="membership-visual"><img src="{{ url_for('static', filename='images/membership-books.jpg') }}" alt="Stack of books on a wooden table"></div>
   </section>
 
   <!-- BROWSE BY SHELF -->
@@ -209,7 +178,7 @@
             {% if b.cover_url %}
               <img src="{{ b.cover_url }}" alt="{{ b.title }}">
             {% else %}
-              {{ category_cover(b.category, b.title) }}
+              {{ category_cover(b.category, b.title, isbn=b.isbn) }}
             {% endif %}
           </a>
           <span class="pill-tag pill-default">{{ b.category or 'General Knowledge' }}</span>
@@ -221,6 +190,16 @@
     </div>
   </section>
   {% endif %}
+
+  <section class="editorial-section">
+    <h2 class="section-kicker">How borrowing works</h2>
+    <ol class="steps"><li><h3>Create your free account</h3><p>Sign up with your email and pick the subjects you enjoy.</p></li><li><h3>Borrow or reserve</h3><p>Open any book and borrow it. If every copy is out, join the waitlist.</p></li><li><h3>Return within 14 days</h3><p>Return it from your dashboard. Due dates and fines are listed there.</p></li></ol>
+  </section>
+
+  <section class="editorial-section faq">
+    <h2 class="section-kicker">Common questions</h2>
+    <details><summary>Is membership free?</summary><p>Yes, it is free for all students and readers.</p></details><details><summary>How many books can I borrow?</summary><p>Up to 3 at the same time, for 14 days each.</p></details><details><summary>What if I return a book late?</summary><p>A fine of Rs. 10 is charged for each late day.</p></details><details><summary>What if a book is out of stock?</summary><p>Reserve it from its details page to join the waitlist.</p></details>
+  </section>
 </div>
 {% endblock %}
 

@@ -8,7 +8,7 @@
     {% if book.cover_url %}
       <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">
     {% else %}
-      {{ category_cover(book.category, book.title, true) }}
+      {{ category_cover(book.category, book.title, true, isbn=book.isbn) }}
     {% endif %}
   </div>
   <div>

@@ -1,6 +1,8 @@
 {% extends "base.html" %}
 {% block title %}Sign In — Paperlight Library{% endblock %}
 {% block content %}
+<div class="auth-split">
+<aside class="auth-art" style="background-image:url('{{ url_for("static", filename="images/card-rooms-light.jpg") }}')"><div><h2>Your reading desk is waiting</h2><p>Check due dates, reservations and new picks.</p></div></aside>
 <div class="auth-card">
   <h1>Welcome back</h1>
   <p class="auth-subtitle">Sign in to your Paperlight Library account</p>
@@ -10,5 +12,6 @@
     <button class="btn btn-primary btn-block" type="submit">Sign In</button>
   </form>
   <p class="muted center" style="margin-top:18px;">New to Paperlight? <a href="{{ url_for('auth.register') }}">Join Free</a></p>
+</div>
 </div>
 {% endblock %}

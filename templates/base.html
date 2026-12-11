@@ -8,6 +8,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/theme.css') }}">
 </head>
 <body>
 <header class="topbar">
@@ -17,7 +18,8 @@
   </a>
 
   <nav class="topnav" id="topnav">
-    <a href="{{ url_for('student.books') }}" class="{% if request.endpoint == 'student.books' %}active-link{% endif %}">Read</a>
+    <a href="{{ url_for('student.index') }}" class="{% if request.endpoint == 'student.index' %}active-link{% endif %}">Home</a>
+    <a href="{{ url_for('student.books') }}" class="{% if request.endpoint == 'student.books' %}active-link{% endif %}">Books</a>
     <a href="{{ url_for('student.collections') }}" class="{% if request.endpoint == 'student.collections' %}active-link{% endif %}">Collections</a>
     <a href="{{ url_for('student.events') }}" class="{% if request.endpoint == 'student.events' %}active-link{% endif %}">Events</a>
     <a href="{{ url_for('student.journal') }}" class="{% if request.endpoint == 'student.journal' %}active-link{% endif %}">Journal</a>

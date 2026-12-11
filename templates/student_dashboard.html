@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "index.html" import category_cover %}
 {% block title %}Student Dashboard — Paperlight Library{% endblock %}
 {% block sidebar %}
 <aside class="sidebar" id="sidebar">
@@ -10,7 +11,7 @@
 </aside>
 {% endblock %}
 {% block content %}
-<h1>Student Dashboard</h1>
+<header class="dash-hero"><div><h1>Welcome back, {{ session.get("user_name","Reader") }}</h1><p>Your books, due dates and picks in one place.</p></div><div class="dash-actions"><a class="btn" href="{{ url_for('student.books') }}">Browse books</a><a class="btn" href="{{ url_for('student.chatbot') }}">Ask AI Librarian</a></div></header>
 <div class="stats">
   <div class="stat-card"><span>Borrowed now</span><strong>{{ active|length }} / {{ max_limit }}</strong></div>
   <div class="stat-card"><span>Active reservations</span><strong>{{ reservations|length }}</strong></div>
@@ -46,7 +47,7 @@
   {% if recommendations %}
     <div class="book-grid">
     {% for b in recommendations %}
-      <article class="book-card"><div class="cover-placeholder"><span>{{ b.title }}</span></div><h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3><p class="muted">{{ b.author }} • {{ b.category }}</p></article>
+      <article class="book-card">{{ category_cover(b.category, b.title, isbn=b.isbn) }}<h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3><p class="muted">{{ b.author }} • {{ b.category }}</p></article>
     {% endfor %}
     </div>
   {% else %}<p class="muted">Pick interests on registration or borrow a book to get recommendations.</p>{% endif %}

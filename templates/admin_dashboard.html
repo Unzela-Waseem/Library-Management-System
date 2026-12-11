@@ -11,7 +11,7 @@
 </aside>
 {% endblock %}
 {% block content %}
-<h1>Admin Dashboard</h1>
+<header class="dash-hero"><div><h1>Library control room</h1><p>Stock, members and loans at a glance.</p></div><div class="dash-actions"><a class="btn" href="{{ url_for('admin.admin_books') }}">Manage books</a><a class="btn" href="{{ url_for('admin.admin_borrowings') }}">View borrowings</a></div></header>
 <div class="stats">
   <div class="stat-card"><span>Total books</span><strong>{{ total_books }}</strong></div>
   <div class="stat-card"><span>Total students</span><strong>{{ total_students }}</strong></div>

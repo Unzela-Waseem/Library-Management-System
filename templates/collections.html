@@ -15,7 +15,7 @@
     <article class="editorial-list-card">
       <div>
         <div class="collection-cover-preview">
-          {{ category_cover(col.name, col.name) }}
+          {% for s in col.samples %}{{ category_cover(s.category, s.title, isbn=s.isbn) }}{% else %}{{ category_cover(col.name, col.name) }}{% endfor %}
         </div>
         <span class="pill-tag pill-default" style="margin-top:14px;">{{ col.count }} Titles</span>
         <h2><a href="{{ url_for('student.books', category=col.name) }}">{{ col.name }}</a></h2>

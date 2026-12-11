@@ -6,36 +6,36 @@
   <title>{% block title %}Paperlight Library{% endblock %}</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
 </head>
 <body>
 <header class="topbar">
   <a class="brand" href="{{ url_for('student.index') }}">
-    Paperlight
-    <span>Library</span>
+    <span class="brand-main">Paperlight<em class="brand-dot">.</em></span>
+    <span class="brand-sub">Public Library</span>
   </a>
 
   <nav class="topnav" id="topnav">
-    <a href="{{ url_for('student.books') }}">Read</a>
-    <a href="{{ url_for('student.collections') }}">Collections</a>
-    <a href="{{ url_for('student.events') }}">Events</a>
-    <a href="{{ url_for('student.journal') }}">Journal</a>
-    <a href="{{ url_for('student.about') }}">About</a>
+    <a href="{{ url_for('student.books') }}" class="{% if request.endpoint == 'student.books' %}active-link{% endif %}">Read</a>
+    <a href="{{ url_for('student.collections') }}" class="{% if request.endpoint == 'student.collections' %}active-link{% endif %}">Collections</a>
+    <a href="{{ url_for('student.events') }}" class="{% if request.endpoint == 'student.events' %}active-link{% endif %}">Events</a>
+    <a href="{{ url_for('student.journal') }}" class="{% if request.endpoint == 'student.journal' %}active-link{% endif %}">Journal</a>
+    <a href="{{ url_for('student.about') }}" class="{% if request.endpoint == 'student.about' %}active-link{% endif %}">About</a>
     <span class="nav-divider" aria-hidden="true"></span>
     {% if session.get('user_id') %}
       {% if session.get('role') == 'admin' %}
-        <a href="{{ url_for('admin.admin_dashboard') }}">Admin</a>
+        <a href="{{ url_for('admin.admin_dashboard') }}" class="{% if request.endpoint and request.endpoint.startswith('admin.') %}active-link{% endif %}">Admin</a>
       {% else %}
-        <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
-        <a href="{{ url_for('student.history') }}">My History</a>
-        <a href="{{ url_for('student.chatbot') }}">AI Librarian</a>
+        <a href="{{ url_for('student.dashboard') }}" class="{% if request.endpoint == 'student.dashboard' %}active-link{% endif %}">Dashboard</a>
+        <a href="{{ url_for('student.history') }}" class="{% if request.endpoint == 'student.history' %}active-link{% endif %}">My History</a>
+        <a href="{{ url_for('student.chatbot') }}" class="{% if request.endpoint == 'student.chatbot' %}active-link{% endif %}">AI Librarian</a>
       {% endif %}
       <span class="user-chip">{{ session.get('user_name', '') }}</span>
       <a href="{{ url_for('auth.logout') }}">Sign Out</a>
     {% else %}
-      <a class="nav-join-btn" href="{{ url_for('auth.register') }}">Join</a>
-      <a href="{{ url_for('auth.login') }}">Sign In</a>
+      <a href="{{ url_for('auth.login') }}" class="{% if request.endpoint == 'auth.login' %}active-link{% endif %}">Sign In</a>
+      <a class="nav-join-btn" href="{{ url_for('auth.register') }}">Join Free</a>
     {% endif %}
   </nav>
 

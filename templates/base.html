@@ -42,7 +42,7 @@
   <button id="menuBtn" class="menu-btn" aria-label="Menu">☰</button>
 </header>
 
-<div class="layout">
+<div class="layout {% block layout_class %}{% endblock %}">
   {% block sidebar %}{% endblock %}
   <main class="{% block main_class %}main{% endblock %}">
     {% with messages = get_flashed_messages(with_categories=true) %}
@@ -54,22 +54,72 @@
   </main>
 </div>
 
-<footer class="footer">
-  <div class="footer-inner">
-    <div class="footer-links">
-      <a href="{{ url_for('student.books') }}">Read</a>
-      <a href="{{ url_for('student.collections') }}">Collections</a>
-      <a href="{{ url_for('student.events') }}">Events</a>
-      <a href="{{ url_for('student.journal') }}">Journal</a>
-      <a href="{{ url_for('student.about') }}">About</a>
+<footer class="site-footer">
+  <div class="footer-grid">
+    <div class="footer-brand-col">
+      <a class="brand" href="{{ url_for('student.index') }}">
+        Paperlight
+        <span>Library</span>
+      </a>
+      <p class="footer-desc">
+        Stories, made public. A quiet place for curious readers — pairing timeless library stewardship with an intelligent AI Librarian.
+      </p>
+      <p class="footer-hours">Reading Room Open · Mon – Sat, 9:00 AM – 8:00 PM</p>
     </div>
-    <div class="footer-right">
-      <span class="nav-divider" aria-hidden="true"></span>
-      {% if session.get('user_id') %}
-        <a href="{{ url_for('student.dashboard') if session.get('role') != 'admin' else url_for('admin.admin_dashboard') }}">Membership</a>
-      {% else %}
+
+    <div class="footer-col">
+      <h4>Explore</h4>
+      <ul>
+        <li><a href="{{ url_for('student.books') }}">Read Catalog</a></li>
+        <li><a href="{{ url_for('student.collections') }}">Collections</a></li>
+        <li><a href="{{ url_for('student.events') }}">Events &amp; Salons</a></li>
+        <li><a href="{{ url_for('student.journal') }}">Journal</a></li>
+        <li><a href="{{ url_for('student.about') }}">About Us</a></li>
+      </ul>
+    </div>
+
+    <div class="footer-col">
+      <h4>Membership</h4>
+      <ul>
+        {% if session.get('user_id') %}
+          <li><a href="{{ url_for('student.dashboard') if session.get('role') != 'admin' else url_for('admin.admin_dashboard') }}">My Dashboard</a></li>
+          <li><a href="{{ url_for('student.history') }}">Borrowing History</a></li>
+          <li><a href="{{ url_for('student.chatbot') }}">AI Librarian</a></li>
+          <li><a href="{{ url_for('auth.logout') }}">Sign Out</a></li>
+        {% else %}
+          <li><a href="{{ url_for('auth.register') }}">Join Free</a></li>
+          <li><a href="{{ url_for('auth.login') }}">Sign In</a></li>
+          <li><a href="{{ url_for('student.books') }}">Browse Shelves</a></li>
+          <li><a href="{{ url_for('student.about') }}">Borrowing Rules</a></li>
+        {% endif %}
+      </ul>
+    </div>
+
+    <div class="footer-col footer-newsletter">
+      <h4>Reading Dispatch</h4>
+      <p class="footer-news-text">Receive seasonal reading lists, quiet essays, and new shelf arrivals.</p>
+      <form class="newsletter-form" onsubmit="event.preventDefault(); this.querySelector('.news-msg').classList.remove('hidden'); this.querySelector('input').value='';">
+        <div class="newsletter-row">
+          <input type="email" required placeholder="reader@paperlight.org" aria-label="Email for newsletter">
+          <button type="submit" class="btn btn-primary btn-sm">Subscribe</button>
+        </div>
+        <small class="news-msg hidden">Thank you — you’re on the reading list.</small>
+      </form>
+    </div>
+  </div>
+
+  <div class="footer-bottom">
+    <div class="footer-bottom-inner">
+      <span>&copy; 2026 Paperlight Library &middot; Stories, made public.</span>
+      <div class="footer-mini-links">
+        <a href="{{ url_for('student.books') }}">Read</a>
+        <a href="{{ url_for('student.collections') }}">Collections</a>
+        <a href="{{ url_for('student.events') }}">Events</a>
+        <a href="{{ url_for('student.journal') }}">Journal</a>
+        <a href="{{ url_for('student.about') }}">About</a>
+        <span class="nav-divider" aria-hidden="true"></span>
         <a href="{{ url_for('auth.register') }}">Membership</a>
-      {% endif %}
+      </div>
     </div>
   </div>
 </footer>

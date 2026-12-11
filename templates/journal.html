@@ -11,9 +11,9 @@
 
 <div class="featured-grid" style="margin-bottom:48px;">
   <article class="editorial-card">
-    <div class="editorial-card-img-wrap">
-      <div class="editorial-cover-art art-blue"><span>The Blue Hour</span></div>
-    </div>
+    <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+      <img src="{{ url_for('static', filename='images/card-blue-hour.jpg') }}" alt="The Blue Hour">
+    </a>
     <span class="pill-tag pill-essay">Essay</span>
     <h3><a href="{{ url_for('student.books') }}">The Blue Hour</a></h3>
     <p>On light, time, and the quiet in between — why dusk remains the best hour to open a neglected paperback.</p>
@@ -21,9 +21,9 @@
   </article>
 
   <article class="editorial-card">
-    <div class="editorial-card-img-wrap">
-      <div class="editorial-cover-art art-rose"><span>Field Notes</span></div>
-    </div>
+    <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+      <img src="{{ url_for('static', filename='images/card-field-notes.jpg') }}" alt="Field Notes">
+    </a>
     <span class="pill-tag pill-fiction">Fiction</span>
     <h3><a href="{{ url_for('student.books') }}">Field Notes</a></h3>
     <p>A short story of small discoveries, margin annotations, and long walks between borrowed chapters.</p>
@@ -31,9 +31,9 @@
   </article>
 
   <article class="editorial-card">
-    <div class="editorial-card-img-wrap">
-      <div class="editorial-cover-art art-amber"><span>Rooms of Light</span></div>
-    </div>
+    <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+      <img src="{{ url_for('static', filename='images/card-rooms-light.jpg') }}" alt="Rooms of Light">
+    </a>
     <span class="pill-tag pill-poetry">Poetry</span>
     <h3><a href="{{ url_for('student.books') }}">Rooms of Light</a></h3>
     <p>Poems on home, memory, and the quiet architecture of personal and public libraries.</p>
@@ -41,9 +41,9 @@
   </article>
 
   <article class="editorial-card">
-    <div class="editorial-card-img-wrap">
-      <div class="editorial-cover-art art-lavender"><span>After the Rain</span></div>
-    </div>
+    <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+      <img src="{{ url_for('static', filename='images/card-after-rain.jpg') }}" alt="After the Rain">
+    </a>
     <span class="pill-tag pill-archive">Archive</span>
     <h3><a href="{{ url_for('student.books') }}">After the Rain</a></h3>
     <p>Selected archival writings on season, change, and renewal curated from our rare reading room.</p>

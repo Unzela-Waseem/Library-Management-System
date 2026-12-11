@@ -1,16 +1,19 @@
 {% extends "base.html" %}
 {% block title %}Paperlight Library — Stories, made public.{% endblock %}
-{% block main_class %}main main-landing{% endblock %}
+{% block layout_class %}layout-full-bleed{% endblock %}
+{% block main_class %}main main-full-bleed{% endblock %}
 
 {% block content %}
+<!-- FULL-BLEED EDITORIAL HERO WITH BACKGROUND VIDEO -->
 <section class="paperlight-hero">
-  <!-- Background video: place your downloaded file at static/videos/hero.mp4 -->
-  <video class="hero-bg-video" autoplay muted loop playsinline>
+  <video class="hero-bg-video" autoplay muted loop playsinline poster="{{ url_for('static', filename='images/hero-poster.jpg') }}">
+    <source src="{{ url_for('static', filename='videos/pinterest-video.mp4') }}" type="video/mp4">
     <source src="{{ url_for('static', filename='videos/hero.mp4') }}" type="video/mp4">
   </video>
   <div class="hero-scrim" aria-hidden="true"></div>
 
   <div class="hero-inner">
+    <span class="hero-eyebrow">Public Reading Room &amp; Digital Commons</span>
     <h1 class="hero-title">Paperlight<br>Library</h1>
     <p class="hero-subtitle">Stories, made public.</p>
     <p class="hero-tagline">A quiet place for curious readers.</p>
@@ -19,6 +22,8 @@
       <a class="btn btn-primary hero-cta-btn" href="{{ url_for('student.books') }}">Explore the Shelves</a>
       {% if session.get('user_id') and session.get('role') != 'admin' %}
         <a class="btn btn-dark hero-cta-btn" href="{{ url_for('student.chatbot') }}">Ask AI Librarian</a>
+      {% else %}
+        <a class="btn btn-light hero-cta-btn" href="{{ url_for('student.collections') }}">View Collections</a>
       {% endif %}
     </div>
 
@@ -29,157 +34,212 @@
   </div>
 </section>
 
-<section class="editorial-section">
-  <div class="section-header-row">
-    <h2 class="section-kicker">Featured Reading</h2>
-    <div class="carousel-controls">
-      <button type="button" class="carousel-btn" id="featuredPrev" aria-label="Previous featured books">&lsaquo;</button>
-      <button type="button" class="carousel-btn" id="featuredNext" aria-label="Next featured books">&rsaquo;</button>
+<div class="landing-container">
+  <!-- SUBTLE EDITORIAL HIGHLIGHTS RIBBON -->
+  <section class="highlights-strip" aria-label="Library Highlights">
+    <div class="highlight-item">
+      <span class="highlight-num">01</span>
+      <div>
+        <strong>Curated Shelves</strong>
+        <small>Literature, Science, Philosophy &amp; Arts</small>
+      </div>
     </div>
-  </div>
+    <div class="highlight-item">
+      <span class="highlight-num">02</span>
+      <div>
+        <strong>14-Day Free Loans</strong>
+        <small>Borrow up to 5 titles simultaneously</small>
+      </div>
+    </div>
+    <div class="highlight-item">
+      <span class="highlight-num">03</span>
+      <div>
+        <strong>AI Librarian</strong>
+        <small>Instant summaries &amp; tailored picks</small>
+      </div>
+    </div>
+    <div class="highlight-item">
+      <span class="highlight-num">04</span>
+      <div>
+        <strong>Salons &amp; Events</strong>
+        <small>Weekly readings &amp; book clubs</small>
+      </div>
+    </div>
+  </section>
 
-  {% set tag_classes = ['pill-essay', 'pill-fiction', 'pill-poetry', 'pill-archive'] %}
-  {% set art_classes = ['art-blue', 'art-rose', 'art-amber', 'art-lavender'] %}
+  <!-- FEATURED READING 4-CARD GRID -->
+  <section class="editorial-section">
+    <div class="section-header-row">
+      <h2 class="section-kicker">Featured Reading</h2>
+      <div class="carousel-controls">
+        <button type="button" class="carousel-btn" id="featuredPrev" aria-label="Previous featured books">&lsaquo;</button>
+        <button type="button" class="carousel-btn" id="featuredNext" aria-label="Next featured books">&rsaquo;</button>
+      </div>
+    </div>
 
-  {% if featured %}
-    <div class="featured-grid" id="featuredGrid">
-      {% for b in featured %}
-        {% set idx = loop.index0 % 4 %}
-        <article class="editorial-card featured-slide {% if loop.index0 >= 4 %}hidden{% endif %}">
-          <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
-            {% if b.cover_url %}
-              <img src="{{ b.cover_url }}" alt="{{ b.title }}">
-            {% else %}
-              <div class="editorial-cover-art {{ art_classes[idx] }}">
-                <span>{{ b.title }}</span>
-              </div>
-            {% endif %}
+    {% set tag_classes = ['pill-essay', 'pill-fiction', 'pill-poetry', 'pill-archive'] %}
+    {% set fallback_imgs = [
+      url_for('static', filename='images/card-blue-hour.jpg'),
+      url_for('static', filename='images/card-field-notes.jpg'),
+      url_for('static', filename='images/card-rooms-light.jpg'),
+      url_for('static', filename='images/card-after-rain.jpg')
+    ] %}
+
+    {% if featured %}
+      <div class="featured-grid" id="featuredGrid">
+        {% for b in featured %}
+          {% set idx = loop.index0 % 4 %}
+          <article class="editorial-card featured-slide {% if loop.index0 >= 4 %}hidden{% endif %}">
+            <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
+              <img src="{{ b.cover_url or fallback_imgs[idx] }}" alt="{{ b.title }}">
+            </a>
+            <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Reading' }}</span>
+            <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
+            <p>{{ (b.description[:78] ~ '...') if b.description and b.description|length > 78 else (b.description or (b.author ~ ' • ' ~ b.available_copies ~ ' available')) }}</p>
+            <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}" aria-label="Read {{ b.title }}">&rarr;</a>
+          </article>
+        {% endfor %}
+      </div>
+    {% else %}
+      <div class="featured-grid" id="featuredGrid">
+        <article class="editorial-card">
+          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+            <img src="{{ url_for('static', filename='images/card-blue-hour.jpg') }}" alt="The Blue Hour">
           </a>
-          <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Reading' }}</span>
+          <span class="pill-tag pill-essay">Essay</span>
+          <h3><a href="{{ url_for('student.books') }}">The Blue Hour</a></h3>
+          <p>On light, time, and the quiet in between.</p>
+          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+        </article>
+
+        <article class="editorial-card">
+          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+            <img src="{{ url_for('static', filename='images/card-field-notes.jpg') }}" alt="Field Notes">
+          </a>
+          <span class="pill-tag pill-fiction">Fiction</span>
+          <h3><a href="{{ url_for('student.books') }}">Field Notes</a></h3>
+          <p>A short story of small discoveries and long walks.</p>
+          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+        </article>
+
+        <article class="editorial-card">
+          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+            <img src="{{ url_for('static', filename='images/card-rooms-light.jpg') }}" alt="Rooms of Light">
+          </a>
+          <span class="pill-tag pill-poetry">Poetry</span>
+          <h3><a href="{{ url_for('student.books') }}">Rooms of Light</a></h3>
+          <p>Poems on home, memory, and the spaces we keep.</p>
+          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+        </article>
+
+        <article class="editorial-card">
+          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
+            <img src="{{ url_for('static', filename='images/card-after-rain.jpg') }}" alt="After the Rain">
+          </a>
+          <span class="pill-tag pill-archive">Archive</span>
+          <h3><a href="{{ url_for('student.books') }}">After the Rain</a></h3>
+          <p>Selected writings on season, change, and renewal.</p>
+          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+        </article>
+      </div>
+    {% endif %}
+  </section>
+
+  <!-- MEMBERSHIP BANNER ("A library for every reader.") -->
+  <section class="membership-banner">
+    <div class="membership-copy">
+      <h2>A library for every reader.</h2>
+      <p>Join Paperlight Library for free to borrow, read online, get reading picks, and hear about new events.</p>
+      {% if session.get('user_id') %}
+        <a class="btn btn-sage" href="{{ url_for('student.dashboard') if session.get('role') != 'admin' else url_for('admin.admin_dashboard') }}">Go to Dashboard</a>
+      {% else %}
+        <a class="btn btn-sage" href="{{ url_for('auth.register') }}">Join Free</a>
+      {% endif %}
+    </div>
+    <div class="membership-photo-wrap">
+      <img src="{{ url_for('static', filename='images/membership-books.jpg') }}" alt="Stacked hardcover books in warm sunlight">
+    </div>
+  </section>
+
+  <!-- LITERARY QUOTE INTERLUDE -->
+  <section class="editorial-quote-band">
+    <blockquote>
+      &ldquo;In a quiet room full of borrowed pages, every reader finds a conversation waiting for them.&rdquo;
+    </blockquote>
+    <cite>Paperlight Library Manifesto &middot; Est. 2026</cite>
+  </section>
+
+  <!-- BROWSE BY SHELF -->
+  {% if categories %}
+  <section class="editorial-section">
+    <div class="section-header-row">
+      <h2 class="section-kicker">Browse by Shelf</h2>
+      <a href="{{ url_for('student.collections') }}" class="section-link">All Collections &rarr;</a>
+    </div>
+    <div class="chip-grid">
+      {% for c in categories %}
+        <a class="cat-chip" href="{{ url_for('student.books', category=c.name) }}">{{ c.name }} <small>{{ c.count }}</small></a>
+      {% endfor %}
+    </div>
+  </section>
+  {% endif %}
+
+  <!-- UPCOMING SALONS & JOURNAL PREVIEW -->
+  <section class="editorial-section">
+    <div class="section-header-row">
+      <h2 class="section-kicker">From the Reading Room</h2>
+      <a href="{{ url_for('student.events') }}" class="section-link">Full Calendar &rarr;</a>
+    </div>
+    <div class="editorial-two-col">
+      <article class="editorial-list-card">
+        <div>
+          <span class="pill-tag pill-essay">Weekly Salon</span>
+          <h3>Evening Essay Circle: Light &amp; Memory</h3>
+          <p class="muted">Thursdays &middot; 6:30 PM &middot; Reading Room B</p>
+          <p>An unhurried gathering around personal essays, tea, and marginalia. Open to all Paperlight members.</p>
+        </div>
+        <div style="margin-top:14px;">
+          <a class="btn btn-sm btn-light" href="{{ url_for('student.events') }}">View All Events &rarr;</a>
+        </div>
+      </article>
+
+      <article class="editorial-list-card">
+        <div>
+          <span class="pill-tag pill-poetry">The Journal</span>
+          <h3>Seasonal Reading Guide &amp; Librarian Picks</h3>
+          <p class="muted">Issue No. 04 &middot; Curated by Paperlight Editors</p>
+          <p>Essays on slow reading, quiet architecture, and the hidden gems tucked into our archive shelves.</p>
+        </div>
+        <div style="margin-top:14px;">
+          <a class="btn btn-sm btn-light" href="{{ url_for('student.journal') }}">Read the Journal &rarr;</a>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  {% if session.get('user_id') and recommendations %}
+  <section class="editorial-section">
+    <div class="section-header-row">
+      <h2 class="section-kicker">Recommended for You</h2>
+      <a href="{{ url_for('student.dashboard') }}" class="section-link">Dashboard &rarr;</a>
+    </div>
+    <div class="featured-grid">
+      {% for b in recommendations[:4] %}
+        {% set idx = loop.index0 % 4 %}
+        <article class="editorial-card">
+          <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
+            <img src="{{ b.cover_url or fallback_imgs[idx] }}" alt="{{ b.title }}">
+          </a>
+          <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Pick' }}</span>
           <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
-          <p>{{ (b.description[:78] ~ '...') if b.description and b.description|length > 78 else (b.description or (b.author ~ ' • ' ~ b.available_copies ~ ' available')) }}</p>
-          <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}" aria-label="Read {{ b.title }}">&rarr;</a>
+          <p>{{ b.author }}</p>
+          <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}">&rarr;</a>
         </article>
       {% endfor %}
     </div>
-  {% else %}
-    <div class="featured-grid" id="featuredGrid">
-      <article class="editorial-card">
-        <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-          <div class="editorial-cover-art art-blue"><span>The Blue Hour</span></div>
-        </a>
-        <span class="pill-tag pill-essay">Essay</span>
-        <h3><a href="{{ url_for('student.books') }}">The Blue Hour</a></h3>
-        <p>On light, time, and the quiet in between.</p>
-        <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-      </article>
-
-      <article class="editorial-card">
-        <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-          <div class="editorial-cover-art art-rose"><span>Field Notes</span></div>
-        </a>
-        <span class="pill-tag pill-fiction">Fiction</span>
-        <h3><a href="{{ url_for('student.books') }}">Field Notes</a></h3>
-        <p>A short story of small discoveries and long walks.</p>
-        <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-      </article>
-
-      <article class="editorial-card">
-        <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-          <div class="editorial-cover-art art-amber"><span>Rooms of Light</span></div>
-        </a>
-        <span class="pill-tag pill-poetry">Poetry</span>
-        <h3><a href="{{ url_for('student.books') }}">Rooms of Light</a></h3>
-        <p>Poems on home, memory, and the spaces we keep.</p>
-        <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-      </article>
-
-      <article class="editorial-card">
-        <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-          <div class="editorial-cover-art art-lavender"><span>After the Rain</span></div>
-        </a>
-        <span class="pill-tag pill-archive">Archive</span>
-        <h3><a href="{{ url_for('student.books') }}">After the Rain</a></h3>
-        <p>Selected writings on season, change, and renewal.</p>
-        <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-      </article>
-    </div>
+  </section>
   {% endif %}
-</section>
-
-<section class="membership-banner">
-  <div class="membership-copy">
-    <h2>A library for every reader.</h2>
-    <p>Join Paperlight Library for free to borrow, read online, get personalized AI reading picks, and hear about new events.</p>
-    {% if session.get('user_id') %}
-      <a class="btn btn-sage" href="{{ url_for('student.dashboard') if session.get('role') != 'admin' else url_for('admin.admin_dashboard') }}">Go to Dashboard</a>
-    {% else %}
-      <a class="btn btn-sage" href="{{ url_for('auth.register') }}">Join Free</a>
-    {% endif %}
-  </div>
-  <div class="membership-visual" aria-hidden="true">
-    <svg class="book-stack-svg" viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
-      <!-- Bottom lavender/plum book -->
-      <rect x="28" y="120" width="184" height="32" rx="4" fill="#9D849E"/>
-      <rect x="34" y="126" width="170" height="20" rx="2" fill="#EAE0D5"/>
-      <rect x="28" y="120" width="14" height="32" rx="2" fill="#7D647E"/>
-      <!-- Middle cream book -->
-      <rect x="44" y="88" width="166" height="30" rx="4" fill="#D5C8B8"/>
-      <rect x="52" y="93" width="150" height="20" rx="2" fill="#F7F2EA"/>
-      <rect x="44" y="88" width="14" height="30" rx="2" fill="#B5A694"/>
-      <!-- Top sage green book -->
-      <rect x="64" y="56" width="136" height="30" rx="4" fill="#8B9A83"/>
-      <rect x="72" y="61" width="120" height="20" rx="2" fill="#EFE8DD"/>
-      <rect x="64" y="56" width="14" height="30" rx="2" fill="#6E7D67"/>
-      <!-- Subtle warm leaf accent -->
-      <path d="M210 38C225 32 238 42 232 56C222 58 210 50 210 38Z" fill="#8B9A83" opacity="0.75"/>
-      <path d="M188 26C202 18 216 26 212 40C202 44 190 36 188 26Z" fill="#A5B39D" opacity="0.7"/>
-    </svg>
-  </div>
-</section>
-
-{% if categories %}
-<section class="editorial-section">
-  <div class="section-header-row">
-    <h2 class="section-kicker">Browse by Shelf</h2>
-    <a href="{{ url_for('student.collections') }}" class="muted" style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">All Collections &rarr;</a>
-  </div>
-  <div class="chip-grid">
-    {% for c in categories %}
-      <a class="cat-chip" href="{{ url_for('student.books', category=c.name) }}">{{ c.name }} <small>{{ c.count }}</small></a>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
-
-{% if session.get('user_id') and recommendations %}
-<section class="editorial-section">
-  <div class="section-header-row">
-    <h2 class="section-kicker">Recommended for You</h2>
-    <a href="{{ url_for('student.dashboard') }}" class="muted" style="font-size:12px;letter-spacing:0.1em;text-transform:uppercase;">Dashboard &rarr;</a>
-  </div>
-  <div class="featured-grid">
-    {% for b in recommendations[:4] %}
-      {% set idx = loop.index0 % 4 %}
-      <article class="editorial-card">
-        <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
-          {% if b.cover_url %}
-            <img src="{{ b.cover_url }}" alt="{{ b.title }}">
-          {% else %}
-            <div class="editorial-cover-art {{ art_classes[idx] }}">
-              <span>{{ b.title }}</span>
-            </div>
-          {% endif %}
-        </a>
-        <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Pick' }}</span>
-        <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
-        <p>{{ b.author }}</p>
-        <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}">&rarr;</a>
-      </article>
-    {% endfor %}
-  </div>
-</section>
-{% endif %}
+</div>
 {% endblock %}
 
 {% block scripts %}

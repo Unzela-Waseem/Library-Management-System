@@ -139,7 +139,7 @@ def _enrich_borrowings(db, borrowings):
 @student_bp.route("/")
 def index():
     db = get_db()
-    featured = serialize_list(list(db.books.find({"available_copies": {"$gt": 0}}).limit(6)))
+    featured = serialize_list(list(db.books.find({"available_copies": {"$gt": 0}}).limit(8)))
     cats_with_counts = []
     for c in CATEGORIES:
         cnt = db.books.count_documents({"category": c})
@@ -153,6 +153,32 @@ def index():
     if not recs:
         recs = featured[:4]
     return render_template("index.html", featured=featured, categories=cats_with_counts, recommendations=recs)
+
+
+@student_bp.route("/collections")
+def collections():
+    db = get_db()
+    cats_with_counts = []
+    for c in CATEGORIES:
+        cnt = db.books.count_documents({"category": c})
+        sample_books = serialize_list(list(db.books.find({"category": c}).limit(3)))
+        cats_with_counts.append({"name": c, "count": cnt, "samples": sample_books})
+    return render_template("collections.html", collections=cats_with_counts)
+
+
+@student_bp.route("/events")
+def events():
+    return render_template("events.html")
+
+
+@student_bp.route("/journal")
+def journal():
+    return render_template("journal.html")
+
+
+@student_bp.route("/about")
+def about():
+    return render_template("about.html")
 
 
 @student_bp.route("/dashboard")

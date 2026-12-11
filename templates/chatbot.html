@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% block title %}AI Assistant — SmartLib AI{% endblock %}
+{% block title %}AI Librarian — Paperlight Library{% endblock %}
 {% block sidebar %}
 <aside class="sidebar" id="sidebar">
   <a href="{{ url_for('student.dashboard') }}">Dashboard</a>
@@ -15,7 +15,7 @@
 {% if not ai_configured %}<div class="flash flash-error">AI is not configured. Add GEMINI_API_KEY to .env — the rest of the site still works.</div>{% endif %}
 <div class="chat-shell">
   <div id="chatMessages" class="chat-messages">
-    <div class="msg msg-bot"><div class="bubble">Hello! I'm your SmartLib AI librarian. Ask me about books, availability, your due dates, or recommendations.</div></div>
+    <div class="msg msg-bot"><div class="bubble">Hello! I'm your Paperlight Library AI librarian. Ask me about books, availability, your due dates, or recommendations.</div></div>
   </div>
   <div id="typingRow" class="msg msg-bot hidden"><div class="bubble typing"><span></span><span></span><span></span></div></div>
   <div id="confirmBox" class="confirm-box hidden">

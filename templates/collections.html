@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}Collections — Paperlight Library{% endblock %}
+{% block main_class %}main main-landing{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <span class="eyebrow">Curated Shelves</span>
+  <h1>Collections</h1>
+  <p>Explore our public shelves by subject, from literature and philosophy to computer science and history.</p>
+</header>
+
+<div class="editorial-two-col">
+  {% for col in collections %}
+    <article class="editorial-list-card">
+      <div>
+        <span class="pill-tag pill-default">{{ col.count }} Titles</span>
+        <h2><a href="{{ url_for('student.books', category=col.name) }}">{{ col.name }}</a></h2>
+        {% if col.samples %}
+          <p class="muted" style="font-size:14px;">
+            Featuring
+            {% for s in col.samples %}
+              <em>{{ s.title }}</em>{% if not loop.last %}, {% endif %}
+            {% endfor %}
+          </p>
+        {% else %}
+          <p class="muted" style="font-size:14px;">Curated works and reference editions in {{ col.name }}.</p>
+        {% endif %}
+      </div>
+      <div style="margin-top:16px;">
+        <a class="btn btn-sm btn-primary" href="{{ url_for('student.books', category=col.name) }}">Browse Shelf &rarr;</a>
+      </div>
+    </article>
+  {% endfor %}
+</div>
+{% endblock %}

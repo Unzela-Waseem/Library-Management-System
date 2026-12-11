@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Journal — Paperlight Library{% endblock %}
+{% block main_class %}main main-landing{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <span class="eyebrow">Notes &amp; Essays</span>
+  <h1>The Paperlight Journal</h1>
+  <p>Dispatches from our librarians, seasonal reading guides, and reflections on books worth keeping close.</p>
+</header>
+
+<div class="featured-grid" style="margin-bottom:48px;">
+  <article class="editorial-card">
+    <div class="editorial-card-img-wrap">
+      <div class="editorial-cover-art art-blue"><span>The Blue Hour</span></div>
+    </div>
+    <span class="pill-tag pill-essay">Essay</span>
+    <h3><a href="{{ url_for('student.books') }}">The Blue Hour</a></h3>
+    <p>On light, time, and the quiet in between — why dusk remains the best hour to open a neglected paperback.</p>
+    <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+  </article>
+
+  <article class="editorial-card">
+    <div class="editorial-card-img-wrap">
+      <div class="editorial-cover-art art-rose"><span>Field Notes</span></div>
+    </div>
+    <span class="pill-tag pill-fiction">Fiction</span>
+    <h3><a href="{{ url_for('student.books') }}">Field Notes</a></h3>
+    <p>A short story of small discoveries, margin annotations, and long walks between borrowed chapters.</p>
+    <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+  </article>
+
+  <article class="editorial-card">
+    <div class="editorial-card-img-wrap">
+      <div class="editorial-cover-art art-amber"><span>Rooms of Light</span></div>
+    </div>
+    <span class="pill-tag pill-poetry">Poetry</span>
+    <h3><a href="{{ url_for('student.books') }}">Rooms of Light</a></h3>
+    <p>Poems on home, memory, and the quiet architecture of personal and public libraries.</p>
+    <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+  </article>
+
+  <article class="editorial-card">
+    <div class="editorial-card-img-wrap">
+      <div class="editorial-cover-art art-lavender"><span>After the Rain</span></div>
+    </div>
+    <span class="pill-tag pill-archive">Archive</span>
+    <h3><a href="{{ url_for('student.books') }}">After the Rain</a></h3>
+    <p>Selected archival writings on season, change, and renewal curated from our rare reading room.</p>
+    <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
+  </article>
+</div>
+{% endblock %}

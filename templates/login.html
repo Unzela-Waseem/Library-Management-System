@@ -1,13 +1,14 @@
 {% extends "base.html" %}
-{% block title %}Login — SmartLib AI{% endblock %}
+{% block title %}Sign In — Paperlight Library{% endblock %}
 {% block content %}
 <div class="auth-card">
   <h1>Welcome back</h1>
+  <p class="auth-subtitle">Sign in to your Paperlight Library account</p>
   <form method="post">
     <label>Email<input type="email" name="email" required placeholder="you@example.com"></label>
     <label>Password<input type="password" name="password" required placeholder="Your password"></label>
-    <button class="btn btn-primary btn-block" type="submit">Login</button>
+    <button class="btn btn-primary btn-block" type="submit">Sign In</button>
   </form>
-  <p class="muted center">No account? <a href="{{ url_for('auth.register') }}">Register</a></p>
+  <p class="muted center" style="margin-top:18px;">New to Paperlight? <a href="{{ url_for('auth.register') }}">Join Free</a></p>
 </div>
 {% endblock %}

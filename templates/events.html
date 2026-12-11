@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block title %}Events — Paperlight Library{% endblock %}
+{% block main_class %}main main-landing{% endblock %}
+
+{% block content %}
+<header class="page-header">
+  <span class="eyebrow">Gatherings &amp; Readings</span>
+  <h1>Library Events</h1>
+  <p>Quiet evenings of conversation, seasonal book clubs, and open-shelf workshops for curious readers.</p>
+</header>
+
+<div class="editorial-two-col">
+  <article class="editorial-list-card">
+    <div>
+      <span class="pill-tag pill-essay">Reading Salon</span>
+      <h2>Evening Essay Circle: Light &amp; Memory</h2>
+      <p class="muted">Thursdays at 6:30 PM &bull; Reading Room B</p>
+      <p>A guided discussion of contemporary personal essays and slow journalism. Tea and reading packets provided for all members.</p>
+    </div>
+    <div><a class="btn btn-sm btn-sage" href="{{ url_for('auth.register') }}">Reserve a Seat</a></div>
+  </article>
+
+  <article class="editorial-list-card">
+    <div>
+      <span class="pill-tag pill-fiction">Book Club</span>
+      <h2>First-Chapter Fiction Club</h2>
+      <p class="muted">First Saturday of Every Month &bull; Main Hall</p>
+      <p>Share your current favorite novel, swap recommendations with fellow readers, and discover new arrivals from the fiction shelves.</p>
+    </div>
+    <div><a class="btn btn-sm btn-sage" href="{{ url_for('auth.register') }}">Join Free</a></div>
+  </article>
+
+  <article class="editorial-list-card">
+    <div>
+      <span class="pill-tag pill-poetry">Poetry Hour</span>
+      <h2>Quiet Hours: Rooms of Light</h2>
+      <p class="muted">Sundays at 4:00 PM &bull; Courtyard Alcove</p>
+      <p>An unhurried hour of poetry reading and reflection. Bring a favorite poem or borrow an anthology from our poetry shelf.</p>
+    </div>
+    <div><a class="btn btn-sm btn-dark" href="{{ url_for('student.books') }}">Browse Poetry</a></div>
+  </article>
+
+  <article class="editorial-list-card">
+    <div>
+      <span class="pill-tag pill-archive">Workshop</span>
+      <h2>Research &amp; AI Librarian Orientation</h2>
+      <p class="muted">Wednesdays at 5:00 PM &bull; Digital Commons</p>
+      <p>Learn how to use Paperlight’s AI Librarian to uncover cross-disciplinary books, generate summaries, and manage reservations.</p>
+    </div>
+    <div><a class="btn btn-sm btn-primary" href="{{ url_for('student.books') }}">Explore Catalog</a></div>
+  </article>
+</div>
+{% endblock %}

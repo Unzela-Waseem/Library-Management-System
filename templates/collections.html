@@ -1,4 +1,5 @@
 {% extends "base.html" %}
+{% from "index.html" import category_cover %}
 {% block title %}Collections — Paperlight Library{% endblock %}
 {% block main_class %}main main-landing{% endblock %}
 
@@ -6,14 +7,17 @@
 <header class="page-header">
   <span class="eyebrow">Curated Shelves</span>
   <h1>Collections</h1>
-  <p>Explore our public shelves by subject, from literature and philosophy to computer science and history.</p>
+  <p>Explore our public shelves by subject, from computer science and artificial intelligence to literature and history.</p>
 </header>
 
 <div class="editorial-two-col">
   {% for col in collections %}
     <article class="editorial-list-card">
       <div>
-        <span class="pill-tag pill-default">{{ col.count }} Titles</span>
+        <div class="collection-cover-preview">
+          {{ category_cover(col.name, col.name) }}
+        </div>
+        <span class="pill-tag pill-default" style="margin-top:14px;">{{ col.count }} Titles</span>
         <h2><a href="{{ url_for('student.books', category=col.name) }}">{{ col.name }}</a></h2>
         {% if col.samples %}
           <p class="muted" style="font-size:14px;">

@@ -3,52 +3,104 @@
 {% block layout_class %}layout-full-bleed{% endblock %}
 {% block main_class %}main main-full-bleed{% endblock %}
 
-{% block content %}
-<!-- FULL-BLEED EDITORIAL HERO WITH BACKGROUND VIDEO -->
-<section class="paperlight-hero">
-  <video class="hero-bg-video" autoplay muted loop playsinline poster="{{ url_for('static', filename='images/hero-poster.jpg') }}">
-    <source src="{{ url_for('static', filename='videos/pinterest-video.mp4') }}" type="video/mp4">
-    <source src="{{ url_for('static', filename='videos/hero.mp4') }}" type="video/mp4">
-  </video>
-  <div class="hero-scrim" aria-hidden="true"></div>
-
-  <div class="hero-inner">
-    <span class="hero-eyebrow">Public Reading Room &amp; Digital Commons</span>
-    <h1 class="hero-title">Paperlight<br>Library</h1>
-    <p class="hero-subtitle">Stories, made public.</p>
-    <p class="hero-tagline">A quiet place for curious readers.</p>
-
-    <div class="hero-cta-row">
-      <a class="btn btn-primary hero-cta-btn" href="{{ url_for('student.books') }}">Explore the Shelves</a>
-      {% if session.get('user_id') and session.get('role') != 'admin' %}
-        <a class="btn btn-dark hero-cta-btn" href="{{ url_for('student.chatbot') }}">Ask AI Librarian</a>
+{% macro category_cover(category, title, large=false) %}
+  {% set cat = category or 'General Knowledge' %}
+  {% if cat == 'Programming' %}
+    {% set cls = 'cat-programming' %}
+  {% elif cat == 'Artificial Intelligence' %}
+    {% set cls = 'cat-ai' %}
+  {% elif cat == 'Machine Learning' %}
+    {% set cls = 'cat-ml' %}
+  {% elif cat == 'Computer Science' %}
+    {% set cls = 'cat-cs' %}
+  {% elif cat == 'Science' %}
+    {% set cls = 'cat-science' %}
+  {% elif cat == 'Mathematics' %}
+    {% set cls = 'cat-math' %}
+  {% elif cat == 'Fiction' %}
+    {% set cls = 'cat-fiction' %}
+  {% elif cat == 'History' %}
+    {% set cls = 'cat-history' %}
+  {% elif cat == 'Education' %}
+    {% set cls = 'cat-education' %}
+  {% else %}
+    {% set cls = 'cat-gk' %}
+  {% endif %}
+  <div class="cat-cover {{ cls }} {% if large %}cat-cover-large{% endif %}">
+    <div class="cat-cover-icon" aria-hidden="true">
+      {% if cat == 'Programming' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 20 8 32 20 44"/><polyline points="44 20 56 32 44 44"/><line x1="36" y1="14" x2="28" y2="50"/></svg>
+      {% elif cat == 'Artificial Intelligence' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="18" y="18" width="28" height="28" rx="4"/><rect x="25" y="25" width="14" height="14" rx="2"/><path d="M24 10v8M32 10v8M40 10v8M24 46v8M32 46v8M40 46v8M10 24h8M10 32h8M10 40h8M46 24h8M46 32h8M46 40h8"/></svg>
+      {% elif cat == 'Machine Learning' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="14" cy="20" r="4"/><circle cx="14" cy="44" r="4"/><circle cx="32" cy="14" r="4"/><circle cx="32" cy="32" r="4"/><circle cx="32" cy="50" r="4"/><circle cx="50" cy="32" r="4"/><line x1="18" y1="20" x2="28" y2="14"/><line x1="18" y1="20" x2="28" y2="32"/><line x1="18" y1="44" x2="28" y2="32"/><line x1="18" y1="44" x2="28" y2="50"/><line x1="36" y1="14" x2="46" y2="32"/><line x1="36" y1="32" x2="46" y2="32"/><line x1="36" y1="50" x2="46" y2="32"/></svg>
+      {% elif cat == 'Computer Science' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="12" y="14" width="40" height="28" rx="3"/><line x1="8" y1="48" x2="56" y2="48"/><path d="M22 24h8M22 31h14M38 24h4"/></svg>
+      {% elif cat == 'Science' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="4" fill="currentColor"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(-30 32 32)"/><ellipse cx="32" cy="32" rx="22" ry="9" transform="rotate(90 32 32)"/></svg>
+      {% elif cat == 'Mathematics' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M44 16H20l14 16-14 16h24"/></svg>
+      {% elif cat == 'Fiction' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M32 18c-6-4-14-4-20-1v30c6-3 14-3 20 1 6-4 14-4 20-1V17c-6-3-14-3-20 1z"/><line x1="32" y1="18" x2="32" y2="48"/></svg>
+      {% elif cat == 'History' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="32 10 10 22 54 22"/><line x1="16" y1="22" x2="16" y2="46"/><line x1="26" y1="22" x2="26" y2="46"/><line x1="38" y1="22" x2="38" y2="46"/><line x1="48" y1="22" x2="48" y2="46"/><rect x="10" y="46" width="44" height="6" rx="1"/></svg>
+      {% elif cat == 'Education' %}
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polygon points="32 14 8 26 32 38 56 26"/><path d="M18 31v13c0 5 6 8 14 8s14-3 14-8V31"/><line x1="52" y1="28" x2="52" y2="44"/></svg>
       {% else %}
-        <a class="btn btn-light hero-cta-btn" href="{{ url_for('student.collections') }}">View Collections</a>
+        <svg viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="32" cy="32" r="20"/><ellipse cx="32" cy="32" rx="9" ry="20"/><line x1="12" y1="32" x2="52" y2="32"/></svg>
       {% endif %}
     </div>
-
-    <form class="hero-search" action="{{ url_for('student.books') }}" method="get">
-      <input name="q" placeholder="Search by title, author, subject or keyword..." aria-label="Search library">
-      <button type="submit">Search</button>
-    </form>
+    <span class="cat-cover-badge">{{ cat }}</span>
+    <span class="cat-cover-title">{{ title }}</span>
   </div>
+{% endmacro %}
+
+{% block content %}
+<!-- FULL-BLEED VIDEO HERO (NO TEXT OR OVERLAY ON TOP OF VIDEO) -->
+<section class="paperlight-hero">
+  <video class="hero-bg-video" autoplay muted loop playsinline onerror="this.style.display='none'">
+    <source src="{{ url_for('static', filename='videos/hero.mp4') }}" type="video/mp4" onerror="this.parentElement.style.display='none'">
+  </video>
 </section>
 
 <div class="landing-container">
-  <!-- SUBTLE EDITORIAL HIGHLIGHTS RIBBON -->
+  <!-- EDITORIAL INTRO & SEARCH BAND BELOW HERO VIDEO -->
+  <section class="hero-intro-band">
+    <div class="hero-intro-copy">
+      <span class="hero-eyebrow">Public Reading Room &amp; Digital Commons</span>
+      <h1 class="hero-intro-title">Paperlight Library</h1>
+      <p class="hero-intro-sub">Stories, made public. A quiet place for curious readers.</p>
+    </div>
+    <div class="hero-intro-actions">
+      <form class="hero-search" action="{{ url_for('student.books') }}" method="get">
+        <input name="q" placeholder="Search by title, author, subject or keyword..." aria-label="Search library">
+        <button type="submit">Search</button>
+      </form>
+      <div class="hero-cta-row">
+        <a class="btn btn-primary" href="{{ url_for('student.books') }}">Explore the Shelves</a>
+        {% if session.get('user_id') and session.get('role') != 'admin' %}
+          <a class="btn btn-dark" href="{{ url_for('student.chatbot') }}">Ask AI Librarian</a>
+        {% else %}
+          <a class="btn btn-light" href="{{ url_for('student.collections') }}">View Collections</a>
+        {% endif %}
+      </div>
+    </div>
+  </section>
+
+  <!-- HIGHLIGHTS RIBBON -->
   <section class="highlights-strip" aria-label="Library Highlights">
     <div class="highlight-item">
       <span class="highlight-num">01</span>
       <div>
         <strong>Curated Shelves</strong>
-        <small>Literature, Science, Philosophy &amp; Arts</small>
+        <small>Programming, AI, Science, Fiction &amp; History</small>
       </div>
     </div>
     <div class="highlight-item">
       <span class="highlight-num">02</span>
       <div>
         <strong>14-Day Free Loans</strong>
-        <small>Borrow up to 5 titles simultaneously</small>
+        <small>Borrow up to 3 titles simultaneously</small>
       </div>
     </div>
     <div class="highlight-item">
@@ -67,7 +119,7 @@
     </div>
   </section>
 
-  <!-- FEATURED READING 4-CARD GRID -->
+  <!-- FEATURED READING -->
   <section class="editorial-section">
     <div class="section-header-row">
       <h2 class="section-kicker">Featured Reading</h2>
@@ -77,23 +129,18 @@
       </div>
     </div>
 
-    {% set tag_classes = ['pill-essay', 'pill-fiction', 'pill-poetry', 'pill-archive'] %}
-    {% set fallback_imgs = [
-      url_for('static', filename='images/card-blue-hour.jpg'),
-      url_for('static', filename='images/card-field-notes.jpg'),
-      url_for('static', filename='images/card-rooms-light.jpg'),
-      url_for('static', filename='images/card-after-rain.jpg')
-    ] %}
-
     {% if featured %}
       <div class="featured-grid" id="featuredGrid">
         {% for b in featured %}
-          {% set idx = loop.index0 % 4 %}
           <article class="editorial-card featured-slide {% if loop.index0 >= 4 %}hidden{% endif %}">
             <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
-              <img src="{{ b.cover_url or fallback_imgs[idx] }}" alt="{{ b.title }}">
+              {% if b.cover_url %}
+                <img src="{{ b.cover_url }}" alt="{{ b.title }}">
+              {% else %}
+                {{ category_cover(b.category, b.title) }}
+              {% endif %}
             </a>
-            <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Reading' }}</span>
+            <span class="pill-tag pill-default">{{ b.category or 'General Knowledge' }}</span>
             <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
             <p>{{ (b.description[:78] ~ '...') if b.description and b.description|length > 78 else (b.description or (b.author ~ ' • ' ~ b.available_copies ~ ' available')) }}</p>
             <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}" aria-label="Read {{ b.title }}">&rarr;</a>
@@ -101,51 +148,14 @@
         {% endfor %}
       </div>
     {% else %}
-      <div class="featured-grid" id="featuredGrid">
-        <article class="editorial-card">
-          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-            <img src="{{ url_for('static', filename='images/card-blue-hour.jpg') }}" alt="The Blue Hour">
-          </a>
-          <span class="pill-tag pill-essay">Essay</span>
-          <h3><a href="{{ url_for('student.books') }}">The Blue Hour</a></h3>
-          <p>On light, time, and the quiet in between.</p>
-          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-        </article>
-
-        <article class="editorial-card">
-          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-            <img src="{{ url_for('static', filename='images/card-field-notes.jpg') }}" alt="Field Notes">
-          </a>
-          <span class="pill-tag pill-fiction">Fiction</span>
-          <h3><a href="{{ url_for('student.books') }}">Field Notes</a></h3>
-          <p>A short story of small discoveries and long walks.</p>
-          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-        </article>
-
-        <article class="editorial-card">
-          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-            <img src="{{ url_for('static', filename='images/card-rooms-light.jpg') }}" alt="Rooms of Light">
-          </a>
-          <span class="pill-tag pill-poetry">Poetry</span>
-          <h3><a href="{{ url_for('student.books') }}">Rooms of Light</a></h3>
-          <p>Poems on home, memory, and the spaces we keep.</p>
-          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-        </article>
-
-        <article class="editorial-card">
-          <a class="editorial-card-img-wrap" href="{{ url_for('student.books') }}">
-            <img src="{{ url_for('static', filename='images/card-after-rain.jpg') }}" alt="After the Rain">
-          </a>
-          <span class="pill-tag pill-archive">Archive</span>
-          <h3><a href="{{ url_for('student.books') }}">After the Rain</a></h3>
-          <p>Selected writings on season, change, and renewal.</p>
-          <a class="editorial-arrow" href="{{ url_for('student.books') }}">&rarr;</a>
-        </article>
+      <div class="empty-state-panel">
+        <p class="muted">No featured books yet. Browse the shelves to see what is available.</p>
+        <a class="btn btn-primary btn-sm" href="{{ url_for('student.books') }}">Browse Books</a>
       </div>
     {% endif %}
   </section>
 
-  <!-- MEMBERSHIP BANNER ("A library for every reader.") -->
+  <!-- MEMBERSHIP BANNER -->
   <section class="membership-banner">
     <div class="membership-copy">
       <h2>A library for every reader.</h2>
@@ -156,17 +166,19 @@
         <a class="btn btn-sage" href="{{ url_for('auth.register') }}">Join Free</a>
       {% endif %}
     </div>
-    <div class="membership-photo-wrap">
-      <img src="{{ url_for('static', filename='images/membership-books.jpg') }}" alt="Stacked hardcover books in warm sunlight">
+    <div class="membership-visual" aria-hidden="true">
+      <svg class="book-stack-svg" viewBox="0 0 260 170" fill="none" xmlns="http://www.w3.org/2000/svg">
+        <rect x="28" y="120" width="184" height="32" rx="4" fill="#9D849E"/>
+        <rect x="34" y="126" width="170" height="20" rx="2" fill="#EAE0D5"/>
+        <rect x="28" y="120" width="14" height="32" rx="2" fill="#7D647E"/>
+        <rect x="44" y="88" width="166" height="30" rx="4" fill="#D5C8B8"/>
+        <rect x="52" y="93" width="150" height="20" rx="2" fill="#F7F2EA"/>
+        <rect x="44" y="88" width="14" height="30" rx="2" fill="#B5A694"/>
+        <rect x="64" y="56" width="136" height="30" rx="4" fill="#8B9A83"/>
+        <rect x="72" y="61" width="120" height="20" rx="2" fill="#EFE8DD"/>
+        <rect x="64" y="56" width="14" height="30" rx="2" fill="#6E7D67"/>
+      </svg>
     </div>
-  </section>
-
-  <!-- LITERARY QUOTE INTERLUDE -->
-  <section class="editorial-quote-band">
-    <blockquote>
-      &ldquo;In a quiet room full of borrowed pages, every reader finds a conversation waiting for them.&rdquo;
-    </blockquote>
-    <cite>Paperlight Library Manifesto &middot; Est. 2026</cite>
   </section>
 
   <!-- BROWSE BY SHELF -->
@@ -184,39 +196,6 @@
   </section>
   {% endif %}
 
-  <!-- UPCOMING SALONS & JOURNAL PREVIEW -->
-  <section class="editorial-section">
-    <div class="section-header-row">
-      <h2 class="section-kicker">From the Reading Room</h2>
-      <a href="{{ url_for('student.events') }}" class="section-link">Full Calendar &rarr;</a>
-    </div>
-    <div class="editorial-two-col">
-      <article class="editorial-list-card">
-        <div>
-          <span class="pill-tag pill-essay">Weekly Salon</span>
-          <h3>Evening Essay Circle: Light &amp; Memory</h3>
-          <p class="muted">Thursdays &middot; 6:30 PM &middot; Reading Room B</p>
-          <p>An unhurried gathering around personal essays, tea, and marginalia. Open to all Paperlight members.</p>
-        </div>
-        <div style="margin-top:14px;">
-          <a class="btn btn-sm btn-light" href="{{ url_for('student.events') }}">View All Events &rarr;</a>
-        </div>
-      </article>
-
-      <article class="editorial-list-card">
-        <div>
-          <span class="pill-tag pill-poetry">The Journal</span>
-          <h3>Seasonal Reading Guide &amp; Librarian Picks</h3>
-          <p class="muted">Issue No. 04 &middot; Curated by Paperlight Editors</p>
-          <p>Essays on slow reading, quiet architecture, and the hidden gems tucked into our archive shelves.</p>
-        </div>
-        <div style="margin-top:14px;">
-          <a class="btn btn-sm btn-light" href="{{ url_for('student.journal') }}">Read the Journal &rarr;</a>
-        </div>
-      </article>
-    </div>
-  </section>
-
   {% if session.get('user_id') and recommendations %}
   <section class="editorial-section">
     <div class="section-header-row">
@@ -225,12 +204,15 @@
     </div>
     <div class="featured-grid">
       {% for b in recommendations[:4] %}
-        {% set idx = loop.index0 % 4 %}
         <article class="editorial-card">
           <a class="editorial-card-img-wrap" href="{{ url_for('student.book_details', book_id=b.id) }}">
-            <img src="{{ b.cover_url or fallback_imgs[idx] }}" alt="{{ b.title }}">
+            {% if b.cover_url %}
+              <img src="{{ b.cover_url }}" alt="{{ b.title }}">
+            {% else %}
+              {{ category_cover(b.category, b.title) }}
+            {% endif %}
           </a>
-          <span class="pill-tag {{ tag_classes[idx] }}">{{ b.category or 'Pick' }}</span>
+          <span class="pill-tag pill-default">{{ b.category or 'General Knowledge' }}</span>
           <h3><a href="{{ url_for('student.book_details', book_id=b.id) }}">{{ b.title }}</a></h3>
           <p>{{ b.author }}</p>
           <a class="editorial-arrow" href="{{ url_for('student.book_details', book_id=b.id) }}">&rarr;</a>

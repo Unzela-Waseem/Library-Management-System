@@ -25,6 +25,10 @@ def fine_for(borrowing):
     if borrowing.get("return_date"):
         due = borrowing.get("due_date")
         ret = borrowing.get("return_date")
+        if due is not None and due.tzinfo is None:
+            due = due.replace(tzinfo=timezone.utc)
+        if ret is not None and ret.tzinfo is None:
+            ret = ret.replace(tzinfo=timezone.utc)
         if due and ret and ret > due:
             days = (ret.date() - due.date()).days
             return max(0, days) * FINE_PER_DAY
@@ -32,6 +36,8 @@ def fine_for(borrowing):
     # not returned
     if borrowing.get("status") in ("borrowed", "overdue"):
         due = borrowing.get("due_date")
+        if due is not None and due.tzinfo is None:
+            due = due.replace(tzinfo=timezone.utc)
         if due and datetime.now(timezone.utc) > due:
             days = (datetime.now(timezone.utc).date() - due.date()).days
             return max(0, days) * FINE_PER_DAY
@@ -89,6 +95,8 @@ def return_logic(borrowing_id, student_id=None):
         return False, "This book has already been returned.", borrowing.get("fine", 0) or 0
     now = datetime.now(timezone.utc)
     due = borrowing.get("due_date")
+    if due is not None and due.tzinfo is None:
+        due = due.replace(tzinfo=timezone.utc)
     fine = 0
     if due and now > due:
         fine = max(0, (now.date() - due.date()).days) * FINE_PER_DAY

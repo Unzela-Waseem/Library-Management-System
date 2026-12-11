@@ -146,6 +146,8 @@ def check_due_dates_for_student(student_id):
         for b in db.borrowings.find({"student_id": sid, "status": {"$in": ["borrowed", "overdue"]}}):
             book = db.books.find_one({"_id": b.get("book_id")})
             due = b.get("due_date")
+            if due is not None and due.tzinfo is None:
+                due = due.replace(tzinfo=timezone.utc)
             days_left = None
             fine = b.get("fine", 0) or 0
             if due:

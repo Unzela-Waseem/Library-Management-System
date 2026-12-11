@@ -1,10 +1,15 @@
 {% extends "base.html" %}
+{% from "index.html" import category_cover %}
 {% block title %}{{ book.title }} — Paperlight Library{% endblock %}
 {% block content %}
 <a class="muted" href="{{ url_for('student.books') }}">← Back to books</a>
 <div class="detail-grid">
   <div>
-    {% if book.cover_url %}<img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">{% else %}<div class="cover-placeholder large"><span>{{ book.title }}</span></div>{% endif %}
+    {% if book.cover_url %}
+      <img src="{{ book.cover_url }}" alt="{{ book.title }}" class="detail-cover">
+    {% else %}
+      {{ category_cover(book.category, book.title, true) }}
+    {% endif %}
   </div>
   <div>
     <h1>{{ book.title }}</h1>

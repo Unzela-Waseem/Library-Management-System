@@ -12,7 +12,7 @@ def get_db():
     if _db is None:
         if not MONGO_URI:
             raise RuntimeError("MONGO_URI is missing. Set it in .env")
-        _client = MongoClient(MONGO_URI)
+        _client = MongoClient(MONGO_URI, tz_aware=True)
         _db = _client["smartlib_ai"]
         ensure_indexes(_db)
     return _db
@@ -20,7 +20,7 @@ def get_db():
 
 def ensure_indexes(db):
     db.students.create_index("email", unique=True)
-    db.books.create_index("isbn", unique=True, partialFilterExpression={"isbn": {"$exists": True, "$nin": [None, ""]}})
+    db.books.create_index("isbn", unique=True, partialFilterExpression={"isbn": {"$type": "string", "$gt": ""}})
     db.books.create_index([("title", TEXT), ("author", TEXT), ("category", TEXT), ("description", TEXT)])
     db.borrowings.create_index("student_id")
     db.borrowings.create_index("book_id")
